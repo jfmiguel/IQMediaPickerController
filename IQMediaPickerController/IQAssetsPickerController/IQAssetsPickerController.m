@@ -144,11 +144,16 @@
         if(weakSelf.collectionList == nil)
         {
             {
-                PHFetchResult<PHAssetCollection *> *smartAlbums = [PHAssetCollection fetchAssetCollectionsWithType:PHAssetCollectionTypeSmartAlbum subtype:PHAssetCollectionSubtypeAlbumRegular options:nil];
+                PHFetchResult<PHAssetCollection *> *smartAlbums = [PHAssetCollection fetchAssetCollectionsWithType:PHAssetCollectionTypeSmartAlbum subtype:PHAssetCollectionSubtypeAny options:nil];
                 
                 NSMutableArray<PHAssetCollection*> *smartCollections = [[NSMutableArray alloc] init];
                 for (PHAssetCollection *collection in smartAlbums)
                 {
+                    if (collection.assetCollectionSubtype == PHAssetCollectionSubtypeSmartAlbumAllHidden)
+                    {
+                        continue;
+                    }
+
                     PHAssetCollection *assetCollection = (PHAssetCollection*)collection;
                     
                     PHFetchResult<PHAsset*> * fetchResult = [PHAsset fetchAssetsInAssetCollection:assetCollection options:options];
@@ -157,7 +162,14 @@
                     {
                         NSMutableDictionary *dict = [@{@"count":@(fetchResult.count)} mutableCopy];
                         weakSelf.albumCache[collection.localIdentifier] = dict;
-                        [smartCollections addObject:assetCollection];
+                        if (collection.assetCollectionSubtype == PHAssetCollectionSubtypeSmartAlbumUserLibrary)
+                        {
+                            [smartCollections insertObject:assetCollection atIndex:0];
+                        }
+                        else
+                        {
+                            [smartCollections addObject:assetCollection];
+                        }
                     }
                 }
                 
